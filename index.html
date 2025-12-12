@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrimLines</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-color: #334155;
+            --header-height: 60px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* 防止頁面滾動，讓 textarea 自己滾動 */
+        }
+
+        /* 頂部工具欄 */
+        header {
+            height: var(--header-height);
+            background: white;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            z-index: 10;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* 按鈕樣式 */
+        button {
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        .btn-outline:hover {
+            background-color: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* 主內容區域 */
+        main {
+            flex: 1;
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+            height: calc(100vh - var(--header-height));
+        }
+
+        .panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .panel-header {
+            padding: 10px 15px;
+            background-color: #f8fafc;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        textarea {
+            flex: 1;
+            width: 100%;
+            border: none;
+            padding: 15px;
+            resize: none;
+            outline: none;
+            font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #1e293b;
+        }
+
+        textarea::placeholder {
+            color: #cbd5e1;
+        }
+
+        textarea:focus {
+            background-color: #fff;
+        }
+
+        /* 輸出區域的特定樣式 */
+        #output {
+            background-color: #fafafa;
+        }
+
+        /* 複製成功的提示 */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: #333;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* 響應式：手機版上下排列 */
+        @media (max-width: 768px) {
+            main {
+                flex-direction: column;
+            }
+            .panel {
+                height: 50%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line><line x1="9" y1="13" x2="9.01" y2="13"></line><line x1="15" y1="13" x2="15.01" y2="13"></line></svg>
+            TextClean
+        </div>
+        <div class="actions">
+            <button class="btn-outline" onclick="clearInput()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+                清空輸入
+            </button>
+            <button class="btn-primary" onclick="copyOutput()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                複製結果
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <div class="panel">
+            <div class="panel-header">原始內容 (輸入)</div>
+            <textarea id="input" placeholder="請在此貼上文字..." oninput="processText()"></textarea>
+        </div>
+        <div class="panel">
+            <div class="panel-header">處理結果 (輸出)</div>
+            <textarea id="output" readonly placeholder="處理後的文字將顯示於此..."></textarea>
+        </div>
+    </main>
+
+    <div id="toast" class="toast">已複製到剪貼簿！</div>
+
+    <script>
+        const inputArea = document.getElementById('input');
+        const outputArea = document.getElementById('output');
+        const toast = document.getElementById('toast');
+
+        // 主要處理邏輯
+        function processText() {
+            const originalText = inputArea.value;
+            
+            // 邏輯：
+            // 1. split('\n') 將文字按行分割
+            // 2. filter 檢查每一行，trim() 去掉空白後如果長度大於 0 則保留
+            // 3. join('\n') 將保留的行重新組合成字串
+            const processedText = originalText
+                .split('\n')
+                .filter(line => line.trim() !== '') 
+                .join('\n');
+
+            outputArea.value = processedText;
+        }
+
+        // 清空功能
+        function clearInput() {
+            inputArea.value = '';
+            processText(); // 更新輸出區域
+            inputArea.focus();
+        }
+
+        // 複製功能
+        function copyOutput() {
+            if (!outputArea.value) return;
+
+            outputArea.select();
+            outputArea.setSelectionRange(0, 99999); // 兼容移動端
+
+            navigator.clipboard.writeText(outputArea.value).then(() => {
+                showToast();
+            }).catch(err => {
+                console.error('複製失敗:', err);
+                alert('複製失敗，請手動複製');
+            });
+        }
+
+        // 顯示提示訊息
+        function showToast() {
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
